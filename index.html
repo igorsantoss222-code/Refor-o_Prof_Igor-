@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#0b3d91">
+<meta name="description" content="Aulas de reforço do Prof. Igor — Português, Matemática, História, Geografia, Ciências, Biologia e Química. Ano 2027, segunda a sábado, 08:00 às 16:00, R$ 45/hora.">
+<title>Reforço Prof. Igor</title>
+<link rel="manifest" href="assets/manifest.webmanifest">
+<link rel="icon" href="assets/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="assets/icon-180.png">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="logo" aria-hidden="true">RI</div>
+    <div>
+      <h1>Reforço Prof. Igor</h1>
+      <p>Aulas de reforço · 2027 · segunda a sábado · 08:00 às 16:00 · R$ 45/hora</p>
+    </div>
+    <div class="spacer"></div>
+    <span class="mode-badge" id="mode-badge">Carregando…</span>
+    <button class="btn ghost small" id="btn-install" type="button">Instalar o app</button>
+  </div>
+</header>
+
+<main class="container">
+  <div id="offline-banner" class="banner red hidden" role="alert">
+    Você está offline ou o servidor não respondeu. O app continua no modo local deste navegador,
+    mas as informações podem estar desatualizadas. Nada foi sincronizado.
+  </div>
+  <div id="local-warning" class="banner yellow hidden">
+    <strong>Modo local (navegador):</strong> os dados ficam só neste navegador, sem sincronização
+    entre dispositivos e sem segurança multiusuário. Não use como sistema de produção para dados
+    de menores. Para uso real, use o servidor próprio (<code>npm run dev</code>).
+  </div>
+
+  <!-- ============ TELA INICIAL: duas abas ============ -->
+  <section id="view-home" class="card">
+    <h2>Bem-vindo(a)</h2>
+    <p>Escolha como você vai entrar. O pedido de matrícula é público e <strong>não é uma reserva</strong>:
+    a vaga só é garantida após a confirmação do professor.</p>
+
+    <div class="tabs" role="tablist">
+      <button class="tab green-tab active" id="tab-aluno" type="button" role="tab">Sou aluno / responsável</button>
+      <button class="tab" id="tab-professor" type="button" role="tab">Sou o professor</button>
+    </div>
+
+    <!-- Aba Aluno -->
+    <div id="pane-aluno">
+      <h3>Entrar como responsável</h3>
+      <form id="form-login-aluno">
+        <label for="aluno-email">E-mail</label>
+        <input id="aluno-email" type="email" required autocomplete="email" placeholder="seu@email.com">
+        <label for="aluno-password">Senha</label>
+        <input id="aluno-password" type="password" required autocomplete="current-password" placeholder="Sua senha">
+        <div class="check-row">
+          <input type="checkbox" id="aluno-remember" checked>
+          <label for="aluno-remember">Manter conectado neste aparelho (até 90 dias)</label>
+        </div>
+        <div class="btn-row">
+          <button class="btn green" type="submit">Entrar</button>
+          <button class="btn ghost" id="btn-show-cadastro-aluno" type="button">Criar conta</button>
+          <button class="btn ghost" id="btn-show-recuperar-aluno" type="button">Esqueci minha senha</button>
+        </div>
+        <p class="form-msg" id="msg-login-aluno"></p>
+      </form>
+
+      <form id="form-cadastro-aluno" class="hidden">
+        <h3>Criar conta de responsável</h3>
+        <label for="cad-aluno-name">Nome completo do responsável</label>
+        <input id="cad-aluno-name" type="text" required autocomplete="name">
+        <label for="cad-aluno-email">E-mail (use o mesmo e-mail do pedido, para vincular depois)</label>
+        <input id="cad-aluno-email" type="email" required autocomplete="email">
+        <label for="cad-aluno-password">Senha (mínimo 6 caracteres)</label>
+        <input id="cad-aluno-password" type="password" required autocomplete="new-password" minlength="6">
+        <div class="btn-row">
+          <button class="btn green" type="submit">Criar conta</button>
+          <button class="btn ghost" id="btn-hide-cadastro-aluno" type="button">Voltar ao login</button>
+        </div>
+        <p class="form-msg" id="msg-cadastro-aluno"></p>
+      </form>
+
+      <form id="form-recuperar-aluno" class="hidden">
+        <h3>Recuperar senha (responsável)</h3>
+        <p class="small">Sem envio de e-mail: o sistema gera um código de recuperação de uso único, válido por 48 horas,
+        que aparece na tela para você. Anote o código e use-o abaixo com a nova senha.</p>
+        <label for="rec-aluno-email">E-mail da conta</label>
+        <input id="rec-aluno-email" type="email" required autocomplete="email">
+        <div class="btn-row">
+          <button class="btn green" id="btn-gerar-rec-aluno" type="button">Gerar código de recuperação</button>
+        </div>
+        <p class="form-msg" id="msg-gerar-rec-aluno"></p>
+        <div id="rec-aluno-code-box" class="hidden">
+          <p><strong>Seu código de recuperação:</strong> <span id="rec-aluno-code"></span></p>
+          <label for="rec-aluno-code-input">Código</label>
+          <input id="rec-aluno-code-input" type="text" autocomplete="off" placeholder="REC-XXXXXXXX">
+          <label for="rec-aluno-newpass">Nova senha (mínimo 6 caracteres)</label>
+          <input id="rec-aluno-newpass" type="password" autocomplete="new-password" minlength="6">
+          <div class="btn-row">
+            <button class="btn green" type="submit">Redefinir senha</button>
+          </div>
+        </div>
+        <p class="form-msg" id="msg-recuperar-aluno"></p>
+        <button class="btn ghost" id="btn-hide-recuperar-aluno" type="button">Voltar ao login</button>
+      </form>
+
+      <hr>
+      <h3>Pedir uma aula (sem conta)</h3>
+      <p>Você pode fazer o pedido agora, sem criar conta. Depois, crie a conta com o mesmo e-mail do pedido
+      e vincule o pedido pelo código para acompanhar aulas, mensagens e materiais.</p>
+      <button class="btn primary" id="btn-pedido-publico" type="button">Fazer pedido de matrícula</button>
+    </div>
+
+    <!-- Aba Professor -->
+    <div id="pane-professor" class="hidden">
+      <h3>Entrar como professor</h3>
+      <form id="form-login-prof">
+        <label for="prof-email">E-mail</label>
+        <input id="prof-email" type="email" required autocomplete="email" placeholder="seu@email.com">
+        <label for="prof-password">Senha</label>
+        <input id="prof-password" type="password" required autocomplete="current-password" placeholder="Sua senha">
+        <div class="check-row">
+          <input type="checkbox" id="prof-remember" checked>
+          <label for="prof-remember">Manter conectado neste aparelho (até 90 dias)</label>
+        </div>
+        <div class="btn-row">
+          <button class="btn primary" type="submit">Entrar</button>
+          <button class="btn ghost" id="btn-show-cadastro-prof" type="button">Criar conta de professor</button>
+          <button class="btn ghost" id="btn-show-recuperar-prof" type="button">Esqueci minha senha</button>
+        </div>
+        <p class="form-msg" id="msg-login-prof"></p>
+      </form>
+
+      <form id="form-cadastro-prof" class="hidden">
+        <h3>Criar conta de professor</h3>
+        <p class="small">Apenas o primeiro professor é aceito. É preciso informar o código de configuração
+        (<code>TEACHER_SETUP_CODE</code>, definido no <code>.env</code> do servidor). Não compartilhe esse código.</p>
+        <label for="cad-prof-name">Nome completo</label>
+        <input id="cad-prof-name" type="text" required autocomplete="name">
+        <label for="cad-prof-email">E-mail</label>
+        <input id="cad-prof-email" type="email" required autocomplete="email">
+        <label for="cad-prof-password">Senha (mínimo 6 caracteres)</label>
+        <input id="cad-prof-password" type="password" required autocomplete="new-password" minlength="6">
+        <label for="cad-prof-code">Código de configuração do professor</label>
+        <input id="cad-prof-code" type="password" required autocomplete="off" placeholder="Código definido no .env">
+        <div class="btn-row">
+          <button class="btn primary" type="submit">Criar conta de professor</button>
+          <button class="btn ghost" id="btn-hide-cadastro-prof" type="button">Voltar ao login</button>
+        </div>
+        <p class="form-msg" id="msg-cadastro-prof"></p>
+      </form>
+
+      <form id="form-recuperar-prof" class="hidden">
+        <h3>Recuperar senha (professor)</h3>
+        <p class="small">Sem envio de e-mail: o sistema gera um código de recuperação de uso único, válido por 48 horas,
+        que aparece na tela para você. Anote o código e use-o abaixo com a nova senha.</p>
+        <label for="rec-prof-email">E-mail da conta</label>
+        <input id="rec-prof-email" type="email" required autocomplete="email">
+        <div class="btn-row">
+          <button class="btn primary" id="btn-gerar-rec-prof" type="button">Gerar código de recuperação</button>
+        </div>
+        <p class="form-msg" id="msg-gerar-rec-prof"></p>
+        <div id="rec-prof-code-box" class="hidden">
+          <p><strong>Seu código de recuperação:</strong> <span id="rec-prof-code"></span></p>
+          <label for="rec-prof-code-input">Código</label>
+          <input id="rec-prof-code-input" type="text" autocomplete="off" placeholder="REC-XXXXXXXX">
+          <label for="rec-prof-newpass">Nova senha (mínimo 6 caracteres)</label>
+          <input id="rec-prof-newpass" type="password" autocomplete="new-password" minlength="6">
+          <div class="btn-row">
+            <button class="btn primary" type="submit">Redefinir senha</button>
+          </div>
+        </div>
+        <p class="form-msg" id="msg-recuperar-prof"></p>
+        <button class="btn ghost" id="btn-hide-recuperar-prof" type="button">Voltar ao login</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- ============ PEDIDO PÚBLICO ============ -->
+  <section id="view-pedido" class="card hidden">
+    <h2>Pedido de matrícula</h2>
+    <div class="banner blue">
+      Este pedido <strong>não é uma reserva</strong>. Depois de gerar o resumo, envie-o ao professor
+      (copiando ou pelo WhatsApp). A vaga só é garantida após a confirmação do professor.
+    </div>
+    <form id="form-pedido">
+      <div class="grid two">
+        <div>
+          <label for="ped-aluno">Nome do(a) aluno(a)</label>
+          <input id="ped-aluno" type="text" required autocomplete="off">
+        </div>
+        <div>
+          <label for="ped-resp">Nome do responsável</label>
+          <input id="ped-resp" type="text" required autocomplete="off">
+        </div>
+        <div>
+          <label for="ped-email">E-mail do responsável</label>
+          <input id="ped-email" type="email" required autocomplete="email">
+        </div>
+        <div>
+          <label for="ped-whats">WhatsApp (só números, com DDD)</label>
+          <input id="ped-whats" type="tel" inputmode="numeric" autocomplete="tel" placeholder="31999999999">
+        </div>
+        <div>
+          <label for="ped-materia">Matéria</label>
+          <select id="ped-materia" required></select>
+        </div>
+        <div>
+          <label for="ped-duracao">Duração</label>
+          <select id="ped-duracao" required>
+            <option value="60">60 minutos — R$ 45,00</option>
+            <option value="90">90 minutos — R$ 67,50</option>
+            <option value="120">120 minutos — R$ 90,00</option>
+            <option value="180">180 minutos — R$ 135,00</option>
+          </select>
+        </div>
+        <div>
+          <label for="ped-data">Data (2027, segunda a sábado, sem feriado)</label>
+          <input id="ped-data" type="date" required min="2027-01-01" max="2027-12-31">
+        </div>
+        <div>
+          <label for="ped-horario">Horário de início</label>
+          <select id="ped-horario" required>
+            <option value="">Escolha a data e a duração primeiro</option>
+          </select>
+        </div>
+      </div>
+      <p class="small" id="ped-preco">Valor: —</p>
+      <p class="form-msg" id="msg-pedido"></p>
+      <div class="btn-row">
+        <button class="btn primary" type="submit">Gerar resumo do pedido</button>
+        <button class="btn ghost" id="btn-voltar-pedido" type="button">Voltar</button>
+      </div>
+    </form>
+
+    <div id="pedido-resumo-box" class="hidden">
+      <h3>Resumo do pedido</h3>
+      <pre class="summary" id="pedido-resumo"></pre>
+      <div class="btn-row">
+        <button class="btn green" id="btn-copiar-resumo" type="button">Copiar resumo</button>
+        <button class="btn green" id="btn-whatsapp-resumo" type="button">Enviar pelo WhatsApp</button>
+      </div>
+      <p class="small">Guarde o código do pedido. Ele será necessário para vincular o pedido à sua conta
+      depois de criar a conta com o mesmo e-mail.</p>
+      <p class="form-msg" id="msg-resumo"></p>
+    </div>
+  </section>
+
+  <!-- ============ ÁREA DO RESPONSÁVEL ============ -->
+  <section id="view-aluno" class="hidden">
+    <div class="card">
+      <h2>Área do responsável</h2>
+      <p>Olá, <strong id="aluno-nome"></strong> (<span id="aluno-email-label"></span>)</p>
+      <div class="btn-row">
+        <button class="btn red small" id="btn-sair-aluno" type="button">Sair</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h3>Vincular pedido</h3>
+      <p class="small">Insira o código do pedido (formato IGOR-2027-XXXXXX). O código é de uso único e deve ser
+      tratado como confidencial. O e-mail da sua conta precisa ser o mesmo e-mail do pedido.</p>
+      <form id="form-vincular">
+        <label for="vincular-codigo">Código do pedido</label>
+        <input id="vincular-codigo" type="text" required autocomplete="off" placeholder="IGOR-2027-XXXXXX">
+        <div class="btn-row"><button class="btn green" type="submit">Vincular pedido</button></div>
+        <p class="form-msg" id="msg-vincular"></p>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Pedir uma aula direta</h3>
+      <p class="small">O pedido também depende da confirmação do professor.</p>
+      <button class="btn primary" id="btn-pedir-direto" type="button">Pedir aula direta</button>
+    </div>
+
+    <div class="card">
+      <h3>Minhas aulas</h3>
+      <div id="aluno-aulas"><p class="muted">Carregando…</p></div>
+    </div>
+
+    <div class="card">
+      <h3>Avisos</h3>
+      <div id="aluno-avisos"><p class="muted">Carregando…</p></div>
+    </div>
+
+    <div class="card">
+      <h3>Materiais</h3>
+      <div id="aluno-materiais"><p class="muted">Carregando…</p></div>
+    </div>
+
+    <div class="card">
+      <h3>Mensagens e avaliação</h3>
+      <p class="small">Escolha uma aula vinculada abaixo para ver as mensagens e, após o término de uma aula confirmada, avaliá-la de 1 a 5 estrelas.</p>
+      <label for="aluno-aula-msg">Aula</label>
+      <select id="aluno-aula-msg"></select>
+      <div class="chat" id="aluno-chat"><p class="muted">Escolha uma aula para ver as mensagens.</p></div>
+      <form id="form-msg-aluno">
+        <label for="aluno-msg-text">Nova mensagem</label>
+        <input id="aluno-msg-text" type="text" required autocomplete="off" placeholder="Escreva sua mensagem…">
+        <div class="btn-row"><button class="btn green" type="submit">Enviar mensagem</button></div>
+      </form>
+      <div id="aluno-avaliacao"></div>
+    </div>
+  </section>
+
+  <!-- ============ PAINEL DO PROFESSOR ============ -->
+  <section id="view-prof" class="hidden">
+    <div class="card">
+      <h2>Painel do professor</h2>
+      <p>Olá, <strong id="prof-nome"></strong> (<span id="prof-email-label"></span>)</p>
+      <div id="prof-alertas"></div>
+      <div class="btn-row">
+        <button class="btn red small" id="btn-sair-prof" type="button">Sair</button>
+      </div>
+      <p class="small">Os alertas atualizam sozinhos a cada 15 segundos enquanto o painel está aberto.</p>
+    </div>
+
+    <div class="card">
+      <h3>Resumo</h3>
+      <div id="prof-resumo"><p class="muted">Carregando…</p></div>
+    </div>
+
+    <div class="card">
+      <h3>Divulgar</h3>
+      <p>Copie o link público do pedido de matrícula e compartilhe com os responsáveis.</p>
+      <div class="btn-row">
+        <button class="btn primary" id="btn-copiar-link" type="button">Copiar link público (?pedido=1)</button>
+      </div>
+      <p class="small" id="link-publico-label"></p>
+      <p class="form-msg" id="msg-link"></p>
+    </div>
+
+    <div class="card">
+      <h3>Matrículas</h3>
+      <div class="filters" id="filtros-status">
+        <button class="btn ghost small active" data-filtro="todos" type="button">Todas</button>
+        <button class="btn ghost small" data-filtro="pending" type="button">Pendentes</button>
+        <button class="btn ghost small" data-filtro="confirmed" type="button">Confirmadas</button>
+        <button class="btn ghost small" data-filtro="cancelled" type="button">Canceladas</button>
+      </div>
+      <div id="prof-matriculas"><p class="muted">Carregando…</p></div>
+      <hr>
+      <h3>Importar pedido</h3>
+      <p class="small">Cole o texto completo do resumo enviado pelo responsável (com o bloco PEDIDO-IGOR).
+      O servidor revalida feriados, conflitos e o intervalo de 15 minutos.</p>
+      <form id="form-importar">
+        <label for="importar-texto">Texto do pedido</label>
+        <textarea id="importar-texto" required placeholder="Cole aqui o resumo completo…"></textarea>
+        <div class="btn-row"><button class="btn primary" type="submit">Importar pedido</button></div>
+        <p class="form-msg" id="msg-importar"></p>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Avisos</h3>
+      <form id="form-aviso">
+        <label for="aviso-titulo">Título</label>
+        <input id="aviso-titulo" type="text" required>
+        <label for="aviso-texto">Texto</label>
+        <textarea id="aviso-texto" required></textarea>
+        <div class="btn-row"><button class="btn primary" type="submit">Publicar aviso</button></div>
+        <p class="form-msg" id="msg-aviso"></p>
+      </form>
+      <div id="prof-avisos"></div>
+    </div>
+
+    <div class="card">
+      <h3>Materiais</h3>
+      <form id="form-material">
+        <label for="mat-titulo">Título</label>
+        <input id="mat-titulo" type="text" required>
+        <label for="mat-texto">Texto</label>
+        <textarea id="mat-texto" required></textarea>
+        <label for="mat-link">Link complementar (opcional, sem upload de arquivos)</label>
+        <input id="mat-link" type="url" placeholder="https://…">
+        <div class="btn-row"><button class="btn primary" type="submit">Adicionar material</button></div>
+        <p class="form-msg" id="msg-material"></p>
+      </form>
+      <div id="prof-materiais"></div>
+    </div>
+
+    <div class="card">
+      <h3>Mensagens</h3>
+      <label for="prof-aula-msg">Aula</label>
+      <select id="prof-aula-msg"></select>
+      <div class="chat" id="prof-chat"><p class="muted">Escolha uma aula para ver as mensagens.</p></div>
+      <form id="form-msg-prof">
+        <label for="prof-msg-text">Nova mensagem</label>
+        <input id="prof-msg-text" type="text" required autocomplete="off" placeholder="Escreva sua mensagem…">
+        <div class="btn-row"><button class="btn primary" type="submit">Enviar mensagem</button></div>
+      </form>
+    </div>
+
+    <div class="card">
+      <h3>Avaliações</h3>
+      <div id="prof-avaliacoes"><p class="muted">Carregando…</p></div>
+    </div>
+  </section>
+
+  <!-- ============ INSTALAÇÃO PWA ============ -->
+  <section class="card" id="install-card">
+    <h2>Instalar o app</h2>
+    <p>O app também funciona como site em navegadores modernos. Para instalar:</p>
+    <ul class="install-steps">
+      <li><strong>Chrome (Android/PC):</strong> toque no menu (⋮) e em <em>Instalar app</em> ou <em>Adicionar à tela inicial</em>.</li>
+      <li><strong>Samsung Internet:</strong> toque no menu e em <em>Adicionar página à tela inicial</em>.</li>
+      <li><strong>Firefox:</strong> toque no menu e em <em>Instalar</em> ou <em>Adicionar à tela inicial</em>.</li>
+      <li><strong>Safari (iPhone/iPad):</strong> toque em Compartilhar e em <em>Adicionar à Tela de Início</em>.</li>
+    </ul>
+    <p class="small">Em navegadores internos de WhatsApp, Instagram e Facebook, abra o link no navegador externo antes de instalar.
+    A instalação e a ausência das barras dependem do sistema e do navegador.</p>
+  </section>
+</main>
+
+<footer>
+  Reforço Prof. Igor · Aulas de reforço 2027 · R$ 45/hora · Segunda a sábado, 08:00 às 16:00
+</footer>
+
+<script src="js/domain.js"></script>
+<script src="js/config.js"></script>
+<script src="js/storage.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>

@@ -1,0 +1,28 @@
+# Reforço Prof. Igor — deploy no Render (hospedagem escolhida)
+# Blueprint: https://render.com/docs/blueprint-spec
+# Como usar: suba o projeto para um repositório no GitHub e, no Render,
+# crie um "Blueprint" apontando para este repositório. O Render cria o
+# serviço web e o disco persistente a partir deste arquivo.
+# Depois, no painel do Render, defina TEACHER_SETUP_CODE como variável
+# de ambiente (nunca commite o valor). Não é preciso subir o .env.
+
+services:
+  - type: web
+    name: reforco-prof-igor
+    env: node
+    plan: starter
+    region: virginia
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22.13.0"
+      - key: DB_PATH
+        value: /data/reforco.db
+      - key: TEACHER_SETUP_CODE
+        sync: false
+    disk:
+      name: reforco-data
+      mountPath: /data
+      sizeGB: 1
